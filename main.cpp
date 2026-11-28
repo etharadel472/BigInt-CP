@@ -82,7 +82,49 @@ public:
     // =================== START MEMBER 5 (Subtraction - Part 1) ===================
     // Subtraction assignment operator (x -= y)
     BigInt& operator-=(const BigInt& other) {
-        // TODO: Implement this operator
+        int c = compareMagnitude(other);
+        string nums1 = number;
+        string nums2 = other.number;
+        int s1 = nums1.size(), s2 = nums2.size();
+        int borrow = 0;
+
+
+        if(c >= 0){
+            if(isNegative == other.isNegative){
+                for(int i = 1; i<=s2; i++){
+                    int digit1 = nums1[s1-i] - '0';
+                    int digit2 = nums2[s2-i] - '0';
+                    int diff = digit1-digit2;
+
+                    if(diff>=0){
+                        nums1[s1-i] = diff + '0';
+                    }else{
+                        diff+=10;
+                        borrow++;
+                        while(nums1[s1-i-borrow]=='0'){
+                            nums1[s1-i-borrow] = '9';
+                            borrow++;
+                        }
+                        nums1[s1-i-borrow] = nums1[s1-i-borrow] - 1;
+                        nums1[s1-i] = diff + '0';
+                        borrow = 0;
+                    }
+                }
+                number = nums1;
+            }else if(isNegative){
+                *this = -*this;
+                *this += other;
+                *this = -*this;
+            }else{
+                *this += -other;
+            }
+        }else{
+
+        }
+
+
+        //i still need to handle the isNegative for 0 case
+        removeLeadingZeros();
         return *this;
     }
     // ==================== END MEMBER 5 (Subtraction - Part 1) ====================
