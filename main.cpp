@@ -1,5 +1,8 @@
 #include <iostream>
 #include <string>
+#include <stdexcept>
+#include <climits>
+#include <cstdint>
 using namespace std;
 
 class BigInt {
@@ -9,45 +12,96 @@ class BigInt {
     // ==================== START MEMBER 1 (Core & Setup) ====================
     // Remove unnecessary leading zeros from the number string
     void removeLeadingZeros() {
-        // TODO: Implement this function
+        int i = 0;
+        while (i < (int)number.length() - 1 && number[i] == '0') {
+            i++;
+        }
+        number.erase(0, i);
+        if (number == "0") {
+            isNegative = false;
+        }
     }
 
     // Compare absolute values of two BigInts (ignore signs)
     // Returns: 1 if |this| > |other|, 0 if equal, -1 if |this| < |other|
     int compareMagnitude(const BigInt& other) const {
-        // TODO: Implement this function
-        return 0;
+        if (number.length() != other.number.length()) {
+            return (number.length() > other.number.length()) ? 1 : -1;
+        }
+        if (number == other.number) return 0;
+        return (number > other.number) ? 1 : -1;
     }
 
 public:
     // Default constructor - initialize to zero
     BigInt() {
-        // TODO: Implement this constructor
+        number = "0";
+        isNegative = false;
     }
 
     // Constructor from 64-bit integer
     BigInt(int64_t value) {
-        // TODO: Implement this constructor
+        if (value == 0) {
+            number = "0";
+            isNegative = false;
+        } else {
+            if (value < 0) {
+                isNegative = true;
+                if (value == INT64_MIN) {
+                    number = "9223372036854775808";
+                    return;
+                }
+                value = -value;
+            } else {
+                isNegative = false;
+            }
+            number = to_string(value);
+        }
     }
 
     // Constructor from string representation
     BigInt(const string& str) {
-        // TODO: Implement this constructor
+        if (str.empty()) {
+            throw invalid_argument("Invalid BigInt: empty string");
+        }
+        int startIdx = 0;
+        isNegative = false;
+
+        if (str[0] == '-') {
+            isNegative = true;
+            startIdx = 1;
+        } else if (str[0] == '+') {
+            startIdx = 1;
+        }
+
+        if (startIdx == (int)str.length()) {
+            throw invalid_argument("Invalid BigInt: sign with no digits");
+        }
+        for (int i = startIdx; i < (int)str.length(); i++) {
+            if (!isdigit(str[i])) {
+                throw invalid_argument("Invalid BigInt: non-digit character found");
+            }
+        }
+
+        number = str.substr(startIdx);
+        removeLeadingZeros();
     }
 
     // Copy constructor
     BigInt(const BigInt& other) {
-        // TODO: Implement this constructor
+        number = other.number;
+        isNegative = other.isNegative;
     }
 
     // Destructor
-    ~BigInt() {
-        // TODO: Implement if needed
-    }
+    ~BigInt() {}
 
     // Assignment operator
     BigInt& operator=(const BigInt& other) {
-        // TODO: Implement this operator
+        if (this != &other) {
+            number = other.number;
+            isNegative = other.isNegative;
+        }
         return *this;
     }
     // ===================== END MEMBER 1 (Core & Setup) =====================
