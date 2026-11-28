@@ -88,29 +88,52 @@ public:
         int s1 = nums1.size(), s2 = nums2.size();
         int borrow = 0;
 
-
-        if(c >= 0){
             if(isNegative == other.isNegative){
-                for(int i = 1; i<=s2; i++){
-                    int digit1 = nums1[s1-i] - '0';
-                    int digit2 = nums2[s2-i] - '0';
-                    int diff = digit1 - digit2;
+                if(c>=0){
+                    for(int i = 1; i<=s2; i++){
+                        int digit1 = nums1[s1-i] - '0';
+                        int digit2 = nums2[s2-i] - '0';
+                        int diff = digit1 - digit2;
 
-                    if(diff>=0){
-                        nums1[s1-i] = diff + '0';
-                    }else{
-                        diff+=10;
-                        borrow++;
-                        while(nums1[s1-i-borrow]=='0'){
-                            nums1[s1-i-borrow] = '9';
+                        if(diff>=0){
+                            nums1[s1-i] = diff + '0';
+                        }else{
+                            diff+=10;
                             borrow++;
+                            while(nums1[s1-i-borrow]=='0'){
+                                nums1[s1-i-borrow] = '9';
+                                borrow++;
+                            }
+                            nums1[s1-i-borrow] = nums1[s1-i-borrow] - 1;
+                            nums1[s1-i] = diff + '0';
+                            borrow = 0;
                         }
-                        nums1[s1-i-borrow] = nums1[s1-i-borrow] - 1;
-                        nums1[s1-i] = diff + '0';
-                        borrow = 0;
                     }
-                }
-                number = nums1;
+                    number = nums1;
+                }else{
+                    for(int i = 1; i<=s1; i++){
+                        int digit1 = nums1[s1-i] - '0';
+                        int digit2 = nums2[s2-i] - '0';
+                        int diff = digit2 - digit1;
+
+                        if(diff>=0){
+                            nums2[s2-i] = diff + '0';
+                        }else{
+                            diff+=10;
+                            borrow++;
+                            while(nums2[s2-i-borrow]=='0'){
+                                nums2[s2-i-borrow] = '9';
+                                borrow++;
+                            }
+                            nums2[s2-i-borrow] = nums2[s2-i-borrow] - 1;
+                            nums2[s2-i] = diff + '0';
+                            borrow = 0;
+                        }
+                    }
+                    number = nums2;
+                    isNegative = other.isNegative;
+                    }
+
             }else if(isNegative){
                 *this = -*this;
                 *this += other;
@@ -118,37 +141,7 @@ public:
             }else{
                 *this += -other;
             }
-        }else{
-            if(isNegative == other.isNegative){
-                for(int i = 1; i<=s1; i++){
-                    int digit1 = nums1[s1-i] - '0';
-                    int digit2 = nums2[s2-i] - '0';
-                    int diff = digit2 - digit1;
 
-                    if(diff>=0){
-                        nums2[s2-i] = diff + '0';
-                    }else{
-                        diff+=10;
-                        borrow++;
-                        while(nums2[s2-i-borrow]=='0'){
-                            nums2[s2-i-borrow] = '9';
-                            borrow++;
-                        }
-                        nums2[s2-i-borrow] = nums2[s2-i-borrow] - 1;
-                        nums2[s2-i] = diff + '0';
-                        borrow = 0;
-                    }
-                }
-                number = nums2;
-                isNegative = other.isNegative;
-            }else if(isNegative){
-                *this = -*this;
-                *this += other;
-                *this = -*this;
-            }else{
-                *this += -other;
-            }
-        }
 
         removeLeadingZeros();
         if(number=="0"){
@@ -202,14 +195,15 @@ public:
     // =================== START MEMBER 5 (Subtraction - Part 2) ===================
     // Pre-decrement operator (--x)
     BigInt& operator--() {
-        // TODO: Implement this operator
+        *this -= BigInt(1);
         return *this;
     }
 
     // Post-decrement operator (x--)
     BigInt operator--(int) {
         BigInt temp;
-        // TODO: Implement this operator
+        temp = *this;
+        --(*this);
         return temp;
     }
     // ==================== END MEMBER 5 (Subtraction - Part 2) ====================
@@ -254,9 +248,8 @@ BigInt operator+(BigInt lhs, const BigInt& rhs) {
 // =================== START MEMBER 5 (Subtraction - Part 3) ===================
 // Binary subtraction operator (x - y)
 BigInt operator-(BigInt lhs, const BigInt& rhs) {
-    BigInt result;
-    // TODO: Implement this operator
-    return result;
+    lhs -= rhs;
+    return lhs;
 }
 // ==================== END MEMBER 5 (Subtraction - Part 3) ====================
 
