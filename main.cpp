@@ -94,7 +94,7 @@ public:
                 for(int i = 1; i<=s2; i++){
                     int digit1 = nums1[s1-i] - '0';
                     int digit2 = nums2[s2-i] - '0';
-                    int diff = digit1-digit2;
+                    int diff = digit1 - digit2;
 
                     if(diff>=0){
                         nums1[s1-i] = diff + '0';
@@ -119,12 +119,41 @@ public:
                 *this += -other;
             }
         }else{
+            if(isNegative == other.isNegative){
+                for(int i = 1; i<=s1; i++){
+                    int digit1 = nums1[s1-i] - '0';
+                    int digit2 = nums2[s2-i] - '0';
+                    int diff = digit2 - digit1;
 
+                    if(diff>=0){
+                        nums2[s2-i] = diff + '0';
+                    }else{
+                        diff+=10;
+                        borrow++;
+                        while(nums2[s2-i-borrow]=='0'){
+                            nums2[s2-i-borrow] = '9';
+                            borrow++;
+                        }
+                        nums2[s2-i-borrow] = nums2[s2-i-borrow] - 1;
+                        nums2[s2-i] = diff + '0';
+                        borrow = 0;
+                    }
+                }
+                number = nums2;
+                isNegative = other.isNegative;
+            }else if(isNegative){
+                *this = -*this;
+                *this += other;
+                *this = -*this;
+            }else{
+                *this += -other;
+            }
         }
 
-
-        //i still need to handle the isNegative for 0 case
         removeLeadingZeros();
+        if(number=="0"){
+            isNegative = false;
+        }
         return *this;
     }
     // ==================== END MEMBER 5 (Subtraction - Part 1) ====================
