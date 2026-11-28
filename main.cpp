@@ -144,9 +144,6 @@ public:
 
 
         removeLeadingZeros();
-        if(number=="0"){
-            isNegative = false;
-        }
         return *this;
     }
     // ==================== END MEMBER 5 (Subtraction - Part 1) ====================
