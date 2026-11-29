@@ -233,8 +233,24 @@ bool operator!=(const BigInt& lhs, const BigInt& rhs) {
 
 // Less-than comparison operator (x < y)
 bool operator<(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    if (lhs.isNegative && !rhs.isNegative) {
+        return true;
+    }
+    if (!lhs.isNegative && rhs.isNegative) {
+        return false;
+    }
+
+    if (!lhs.isNegative && !rhs.isNegative) {
+        if (lhs.number.length() != rhs.number.length()) {
+            return lhs.number.length() < rhs.number.length();
+        }
+        return lhs.number < rhs.number;
+    }
+
+    if (lhs.number.length() != rhs.number.length()) {
+        return lhs.number.length() > rhs.number.length();
+    }
+    return lhs.number > rhs.number;
 }
 
 // Less-than-or-equal comparison operator (x <= y)
