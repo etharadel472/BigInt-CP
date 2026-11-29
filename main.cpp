@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <vector>
 #include <stdexcept>
 #include <climits>
 #include <cstdint>
@@ -260,9 +261,41 @@ public:
     // ================= START MEMBER 6 (Multiplication - Part 1) =================
     // Multiplication assignment operator (x *= y)
     BigInt& operator*=(const BigInt& other) {
-        // TODO: Implement this operator
+    // If either operand is zero, the result is zero
+    if (number == "0" || other.number == "0") {
+        number = "0";
+        isNegative = false;
         return *this;
     }
+
+    // XOR sign rule
+    bool resultNegative = (isNegative != other.isNegative);
+
+    int len1 = static_cast<int>(number.size());
+    int len2 = static_cast<int>(other.number.size());
+    vector<int> result(len1 + len2, 0);
+
+    for (int i = len1 - 1; i >= 0; i--) {
+        for (int j = len2 - 1; j >= 0; j--) {
+            result[i + j + 1] += (number[i] - '0') * (other.number[j] - '0');
+        }
+    }
+
+    for (int k = len1 + len2 - 1; k > 0; k--) {
+        result[k - 1] += result[k] / 10;
+        result[k] %= 10;
+    }
+
+    string product;
+    for (int d : result) {
+        product += static_cast<char>('0' + d);
+    }
+
+    number = product;
+    isNegative = resultNegative;
+    removeLeadingZeros();
+    return *this;
+}
     // ================== END MEMBER 6 (Multiplication - Part 1) ==================
 
 
@@ -272,7 +305,6 @@ public:
         // TODO: Implement this operator
         return *this;
     }
-
     // Modulus assignment operator (x %= y)
     BigInt& operator%=(const BigInt& other) {
         // TODO: Implement this operator
@@ -363,12 +395,10 @@ BigInt operator-(BigInt lhs, const BigInt& rhs) {
 // ================= START MEMBER 6 (Multiplication - Part 2) =================
 // Binary multiplication operator (x * y)
 BigInt operator*(BigInt lhs, const BigInt& rhs) {
-    BigInt result;
-    // TODO: Implement this operator
-    return result;
+    lhs *= rhs;
+    return lhs;
 }
 // ================== END MEMBER 6 (Multiplication - Part 2) ==================
-
 
 // ================= START MEMBER 7 (Division & Mod - Part 2) =================
 // Binary division operator (x / y)
