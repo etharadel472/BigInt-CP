@@ -239,7 +239,7 @@ public:
                         }
                     }
                     number = nums2;
-                    isNegative = other.isNegative;
+                    isNegative = !isNegative;
                     }
 
             }else if(isNegative){
