@@ -220,14 +220,15 @@ BigInt operator%(BigInt lhs, const BigInt& rhs) {
 // ======================= START MEMBER 3 (Comparisons) =======================
 // Equality comparison operator (x == y)
 bool operator==(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    if (lhs.isNegative != rhs.isNegative) {
+        return false;
+    }
+    return lhs.number == rhs.number;
 }
 
 // Inequality comparison operator (x != y)
 bool operator!=(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    return !(lhs == rhs);
 }
 
 // Less-than comparison operator (x < y)
