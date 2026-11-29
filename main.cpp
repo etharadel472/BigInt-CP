@@ -110,16 +110,15 @@ public:
     // ================= START MEMBER 2 (Streams & Unary - Part 1) =================
     // Unary negation operator (-x)
     BigInt operator-() const {
-        BigInt result;
-        // TODO: Implement negation logic
+        BigInt result(*this);
+        if (result.number != "0")
+            result.isNegative = !result.isNegative;
         return result;
     }
 
     // Unary plus operator (+x)
     BigInt operator+() const {
-        BigInt result;
-        // TODO: Implement this operator
-        return result;
+        return BigInt(*this);
     }
     // ================== END MEMBER 2 (Streams & Unary - Part 1) ==================
 
@@ -318,19 +317,21 @@ public:
     // ================= START MEMBER 2 (Streams & Unary - Part 2) =================
     // Convert BigInt to string representation
     string toString() const {
-        // TODO: Implement this function
-        return "";
+        if (isNegative && number != "0")
+            return "-" + number;
+        return number;
     }
 
     // Output stream operator (for printing)
     friend ostream& operator<<(ostream& os, const BigInt& num) {
-        // TODO: Implement this operator
-        return os;
+        return os << num.toString();
     }
 
     // Input stream operator (for reading from input)
     friend istream& operator>>(istream& is, BigInt& num) {
-        // TODO: Implement this operator
+        string token;
+        if (is >> token)
+            num = BigInt(token);
         return is;
     }
     // ================== END MEMBER 2 (Streams & Unary - Part 2) ==================
