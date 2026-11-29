@@ -1,6 +1,9 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <stdexcept>
+#include <climits>
+#include <cstdint>
 using namespace std;
 
 class BigInt {
@@ -10,45 +13,96 @@ class BigInt {
     // ==================== START MEMBER 1 (Core & Setup) ====================
     // Remove unnecessary leading zeros from the number string
     void removeLeadingZeros() {
-        // TODO: Implement this function
+        int i = 0;
+        while (i < (int)number.length() - 1 && number[i] == '0') {
+            i++;
+        }
+        number.erase(0, i);
+        if (number == "0") {
+            isNegative = false;
+        }
     }
 
     // Compare absolute values of two BigInts (ignore signs)
     // Returns: 1 if |this| > |other|, 0 if equal, -1 if |this| < |other|
     int compareMagnitude(const BigInt& other) const {
-        // TODO: Implement this function
-        return 0;
+        if (number.length() != other.number.length()) {
+            return (number.length() > other.number.length()) ? 1 : -1;
+        }
+        if (number == other.number) return 0;
+        return (number > other.number) ? 1 : -1;
     }
 
 public:
     // Default constructor - initialize to zero
     BigInt() {
-        // TODO: Implement this constructor
+        number = "0";
+        isNegative = false;
     }
 
     // Constructor from 64-bit integer
     BigInt(int64_t value) {
-        // TODO: Implement this constructor
+        if (value == 0) {
+            number = "0";
+            isNegative = false;
+        } else {
+            if (value < 0) {
+                isNegative = true;
+                if (value == INT64_MIN) {
+                    number = "9223372036854775808";
+                    return;
+                }
+                value = -value;
+            } else {
+                isNegative = false;
+            }
+            number = to_string(value);
+        }
     }
 
     // Constructor from string representation
     BigInt(const string& str) {
-        // TODO: Implement this constructor
+        if (str.empty()) {
+            throw invalid_argument("Invalid BigInt: empty string");
+        }
+        int startIdx = 0;
+        isNegative = false;
+
+        if (str[0] == '-') {
+            isNegative = true;
+            startIdx = 1;
+        } else if (str[0] == '+') {
+            startIdx = 1;
+        }
+
+        if (startIdx == (int)str.length()) {
+            throw invalid_argument("Invalid BigInt: sign with no digits");
+        }
+        for (int i = startIdx; i < (int)str.length(); i++) {
+            if (!isdigit(str[i])) {
+                throw invalid_argument("Invalid BigInt: non-digit character found");
+            }
+        }
+
+        number = str.substr(startIdx);
+        removeLeadingZeros();
     }
 
     // Copy constructor
     BigInt(const BigInt& other) {
-        // TODO: Implement this constructor
+        number = other.number;
+        isNegative = other.isNegative;
     }
 
     // Destructor
-    ~BigInt() {
-        // TODO: Implement if needed
-    }
+    ~BigInt() {}
 
     // Assignment operator
     BigInt& operator=(const BigInt& other) {
-        // TODO: Implement this operator
+        if (this != &other) {
+            number = other.number;
+            isNegative = other.isNegative;
+        }
         return *this;
     }
     // ===================== END MEMBER 1 (Core & Setup) =====================
@@ -57,16 +111,15 @@ public:
     // ================= START MEMBER 2 (Streams & Unary - Part 1) =================
     // Unary negation operator (-x)
     BigInt operator-() const {
-        BigInt result;
-        // TODO: Implement negation logic
+        BigInt result(*this);
+        if (result.number != "0")
+            result.isNegative = !result.isNegative;
         return result;
     }
 
     // Unary plus operator (+x)
     BigInt operator+() const {
-        BigInt result;
-        // TODO: Implement this operator
-        return result;
+        return BigInt(*this);
     }
     // ================== END MEMBER 2 (Streams & Unary - Part 1) ==================
 
@@ -74,7 +127,62 @@ public:
     // ==================== START MEMBER 4 (Addition - Part 1) ====================
     // Addition assignment operator (x += y)
     BigInt& operator+=(const BigInt& other) {
-        // TODO: Implement this operator
+        string result;
+
+        if (isNegative == other.isNegative) {
+            int i = static_cast<int>(number.size()) - 1;
+            int j = static_cast<int>(other.number.size()) - 1;
+            int carry = 0;
+
+            while (i >= 0 || j >= 0 || carry != 0) {
+                int sum = carry;
+
+                if (i >= 0)
+                    sum += number[i--] - '0';
+
+                if (j >= 0)
+                    sum += other.number[j--] - '0';
+
+                result = char('0' + sum % 10) + result;
+                carry = sum / 10;
+            }
+        } else {
+            int comparison = compareMagnitude(other);
+
+            if (comparison == 0) {
+                number = "0";
+                isNegative = false;
+                return *this;
+            }
+
+            const string& larger = comparison > 0 ? number : other.number;
+            const string& smaller = comparison > 0 ? other.number : number;
+            bool resultNegative = comparison > 0 ? isNegative : other.isNegative;
+            int i = static_cast<int>(larger.size()) - 1;
+            int j = static_cast<int>(smaller.size()) - 1;
+            int borrow = 0;
+
+            while (i >= 0) {
+                int digit = larger[i--] - '0' - borrow;
+
+                if (j >= 0)
+                    digit -= smaller[j--] - '0';
+
+                borrow = 0;
+
+                if (digit < 0) {
+                    digit += 10;
+                    borrow = 1;
+                }
+
+                result = char('0' + digit) + result;
+            }
+
+            isNegative = resultNegative;
+        }
+
+        number = result;
+        removeLeadingZeros();
         return *this;
     }
     // ===================== END MEMBER 4 (Addition - Part 1) =====================
@@ -83,7 +191,68 @@ public:
     // =================== START MEMBER 5 (Subtraction - Part 1) ===================
     // Subtraction assignment operator (x -= y)
     BigInt& operator-=(const BigInt& other) {
-        // TODO: Implement this operator
+        int c = compareMagnitude(other);
+        string nums1 = number;
+        string nums2 = other.number;
+        int s1 = nums1.size(), s2 = nums2.size();
+        int borrow = 0;
+
+            if(isNegative == other.isNegative){
+                if(c>=0){
+                    for(int i = 1; i<=s2; i++){
+                        int digit1 = nums1[s1-i] - '0';
+                        int digit2 = nums2[s2-i] - '0';
+                        int diff = digit1 - digit2;
+
+                        if(diff>=0){
+                            nums1[s1-i] = diff + '0';
+                        }else{
+                            diff+=10;
+                            borrow++;
+                            while(nums1[s1-i-borrow]=='0'){
+                                nums1[s1-i-borrow] = '9';
+                                borrow++;
+                            }
+                            nums1[s1-i-borrow] = nums1[s1-i-borrow] - 1;
+                            nums1[s1-i] = diff + '0';
+                            borrow = 0;
+                        }
+                    }
+                    number = nums1;
+                }else{
+                    for(int i = 1; i<=s1; i++){
+                        int digit1 = nums1[s1-i] - '0';
+                        int digit2 = nums2[s2-i] - '0';
+                        int diff = digit2 - digit1;
+
+                        if(diff>=0){
+                            nums2[s2-i] = diff + '0';
+                        }else{
+                            diff+=10;
+                            borrow++;
+                            while(nums2[s2-i-borrow]=='0'){
+                                nums2[s2-i-borrow] = '9';
+                                borrow++;
+                            }
+                            nums2[s2-i-borrow] = nums2[s2-i-borrow] - 1;
+                            nums2[s2-i] = diff + '0';
+                            borrow = 0;
+                        }
+                    }
+                    number = nums2;
+                    isNegative = !isNegative;
+                    }
+
+            }else if(isNegative){
+                *this = -*this;
+                *this += other;
+                *this = -*this;
+            }else{
+                *this += -other;
+            }
+
+
+        removeLeadingZeros();
         return *this;
     }
     // ==================== END MEMBER 5 (Subtraction - Part 1) ====================
@@ -147,14 +316,14 @@ public:
     // ==================== START MEMBER 4 (Addition - Part 2) ====================
     // Pre-increment operator (++x)
     BigInt& operator++() {
-        // TODO: Implement this operator
+        *this += BigInt(1);
         return *this;
     }
 
     // Post-increment operator (x++)
     BigInt operator++(int) {
-        BigInt temp;
-        // TODO: Implement this operator
+        BigInt temp(*this);
+        ++(*this);
         return temp;
     }
     // ===================== END MEMBER 4 (Addition - Part 2) =====================
@@ -163,14 +332,15 @@ public:
     // =================== START MEMBER 5 (Subtraction - Part 2) ===================
     // Pre-decrement operator (--x)
     BigInt& operator--() {
-        // TODO: Implement this operator
+        *this -= BigInt(1);
         return *this;
     }
 
     // Post-decrement operator (x--)
     BigInt operator--(int) {
         BigInt temp;
-        // TODO: Implement this operator
+        temp = *this;
+        --(*this);
         return temp;
     }
     // ==================== END MEMBER 5 (Subtraction - Part 2) ====================
@@ -179,19 +349,21 @@ public:
     // ================= START MEMBER 2 (Streams & Unary - Part 2) =================
     // Convert BigInt to string representation
     string toString() const {
-        // TODO: Implement this function
-        return "";
+        if (isNegative && number != "0")
+            return "-" + number;
+        return number;
     }
 
     // Output stream operator (for printing)
     friend ostream& operator<<(ostream& os, const BigInt& num) {
-        // TODO: Implement this operator
-        return os;
+        return os << num.toString();
     }
 
     // Input stream operator (for reading from input)
     friend istream& operator>>(istream& is, BigInt& num) {
-        // TODO: Implement this operator
+        string token;
+        if (is >> token)
+            num = BigInt(token);
         return is;
     }
     // ================== END MEMBER 2 (Streams & Unary - Part 2) ==================
@@ -205,9 +377,8 @@ public:
 // ==================== START MEMBER 4 (Addition - Part 3) ====================
 // Binary addition operator (x + y)
 BigInt operator+(BigInt lhs, const BigInt& rhs) {
-    BigInt result;
-    // TODO: Implement this operator
-    return result;
+    lhs += rhs;
+    return lhs;
 }
 // ===================== END MEMBER 4 (Addition - Part 3) =====================
 
@@ -215,9 +386,8 @@ BigInt operator+(BigInt lhs, const BigInt& rhs) {
 // =================== START MEMBER 5 (Subtraction - Part 3) ===================
 // Binary subtraction operator (x - y)
 BigInt operator-(BigInt lhs, const BigInt& rhs) {
-    BigInt result;
-    // TODO: Implement this operator
-    return result;
+    lhs -= rhs;
+    return lhs;
 }
 // ==================== END MEMBER 5 (Subtraction - Part 3) ====================
 
@@ -250,38 +420,52 @@ BigInt operator%(BigInt lhs, const BigInt& rhs) {
 // ======================= START MEMBER 3 (Comparisons) =======================
 // Equality comparison operator (x == y)
 bool operator==(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    if (lhs.isNegative != rhs.isNegative) {
+        return false;
+    }
+    return lhs.number == rhs.number;
 }
 
 // Inequality comparison operator (x != y)
 bool operator!=(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    return !(lhs == rhs);
 }
 
 // Less-than comparison operator (x < y)
 bool operator<(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    if (lhs.isNegative && !rhs.isNegative) {
+        return true;
+    }
+    if (!lhs.isNegative && rhs.isNegative) {
+        return false;
+    }
+
+    if (!lhs.isNegative && !rhs.isNegative) {
+        if (lhs.number.length() != rhs.number.length()) {
+            return lhs.number.length() < rhs.number.length();
+        }
+        return lhs.number < rhs.number;
+    }
+
+    if (lhs.number.length() != rhs.number.length()) {
+        return lhs.number.length() > rhs.number.length();
+    }
+    return lhs.number > rhs.number;
 }
 
 // Less-than-or-equal comparison operator (x <= y)
 bool operator<=(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    return (lhs < rhs) || (lhs == rhs);
 }
 
 // Greater-than comparison operator (x > y)
 bool operator>(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    return !(lhs <= rhs);
 }
 
 // Greater-than-or-equal comparison operator (x >= y)
 bool operator>=(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    return !(lhs < rhs);
 }
 // ======================== END MEMBER 3 (Comparisons) ========================
 
